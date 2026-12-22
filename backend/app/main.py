@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 from app.core.config import settings
 from app.routers import admin, competitions, students, voting, results, public
 from app.database.session import engine, Base
@@ -75,3 +76,17 @@ def root():
         "status": "online",
         "version": "1.0.0"
     }
+
+@app.get("/api/health")
+def health_check():
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return {"status": "ok", "database": "connected"}
+    except Exception as e:
+        return {
+            "status": "error",
+            "database": "disconnected",
+            "error_type": type(e).__name__,
+            "error_detail": str(e).split("\n")[0][:300]
+        }
