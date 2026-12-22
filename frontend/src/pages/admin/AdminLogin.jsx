@@ -26,7 +26,13 @@ const AdminLogin = () => {
       localStorage.setItem('sawit_admin_name', res.data.admin_name);
       navigate('/admin/dashboard');
     } catch (err) {
-      setError(err.response?.data?.detail || 'فشل تسجيل الدخول، يرجى التأكد من البيانات.');
+      if (err.response?.data?.detail) {
+        setError(err.response.data.detail);
+      } else if (!err.response || err.response.status >= 500) {
+        setError('تعذر الاتصال بالخادم أو قاعدة البيانات حالياً، يرجى التأكد من تفعيل قاعدة البيانات.');
+      } else {
+        setError('فشل تسجيل الدخول، يرجى التأكد من البيانات.');
+      }
     } finally {
       setLoading(false);
     }
